@@ -34,8 +34,8 @@ export function Footer() {
         <div className="lg:col-span-1">
           <Logo />
           <p className="mt-3 text-xs text-muted leading-relaxed">Your AI career co-pilot.</p>
-          <p className="mt-1 text-[11px] text-faint">© {year} PathPilot AI. Built by{' '}
-            <a href="https://www.linkedin.com/in/kreesh" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">Krish Shah</a>.
+          <p className="mt-1 text-[11px] text-faint">© {year} PathPilot AI. Made by{' '}
+            <a href="https://www.kreesh.me/" target="_blank" rel="noopener" className="text-brand hover:underline">Krish Shah</a>.
           </p>
         </div>
 
