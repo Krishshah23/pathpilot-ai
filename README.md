@@ -28,8 +28,6 @@ React Frontend  ──►  Node.js / Express API  ──►  MongoDB (Atlas)
 - When AI is needed, Node calls the **Django** service over REST (internal-key gated) and/or invokes the **Gemini SDK** directly.
 - The frontend **never** talks to Django directly, and no request from the browser can reach Django without going through Node first.
 
-For a full architectural deep-dive (folder maps, sequence diagrams, DB schema, complete API reference), see [`pathpilot_documentation.md`](./pathpilot_documentation.md).
-
 ---
 
 ## Tech Stack
@@ -123,7 +121,7 @@ pathpilot-ai/
 PathPilot uses a dual-engine architecture:
 
 1. **Python ML Layer** (`ai-service/`)
-   7 models trained on 50,000 synthetic student profiles (CatBoost, XGBoost, LightGBM, Random Forest, Logistic Regression, and KNN — see [`pathpilot_documentation.md`](./pathpilot_documentation.md) for the exact algorithm and metrics per model) produce quantitative scores:
+   7 models trained on 50,000 synthetic student profiles (CatBoost, XGBoost, LightGBM, Random Forest, Logistic Regression, and KNN) produce quantitative scores:
    - Resume quality score, ATS pass probability, career readiness class
    - Role recommendation, salary projection, interview success probability
    - A learning-path recommendation (KNN similarity search)
@@ -232,9 +230,3 @@ npm run dev               # http://localhost:5173
 ### `client/.env`
 
 Only Firebase client config is required (`VITE_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_STORAGE_BUCKET`, `_MESSAGING_SENDER_ID`, `_APP_ID`) — used for "Continue with Google". No backend URL variable is needed; `vite.config.js` proxies `/api` and `/uploads` to `http://localhost:5000` in dev.
-
----
-
-## Further Reading
-
-See [`pathpilot_documentation.md`](./pathpilot_documentation.md) for the complete architecture reference — folder-by-folder file map, feature sequence diagrams, full database ERD, complete API reference, state-management patterns, and a glossary of project-specific terms.
