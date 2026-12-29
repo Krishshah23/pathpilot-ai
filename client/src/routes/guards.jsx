@@ -57,11 +57,14 @@ export function ProtectedRoute() {
  *
  * Prevents a logged-in user from seeing /login or /register.
  * Admins go to /admin; students go to /dashboard.
+ *
+ * New visitors see the form at once: the session check may wait half a minute
+ * for the sleeping server. Only a browser that was logged in before waits.
  */
 export function PublicOnlyRoute() {
-  const { isAuthenticated, loading, user } = useAuth();
+  const { isAuthenticated, loading, returning, user } = useAuth();
 
-  if (loading) return <FullScreenLoader />;
+  if (loading && returning) return <FullScreenLoader />;
 
   // Already logged in → redirect away from the auth page
   if (isAuthenticated) {

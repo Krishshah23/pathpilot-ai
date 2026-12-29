@@ -13,6 +13,7 @@
  * STATE:
  *  - user    : the logged-in user object from the server (null = not logged in)
  *  - loading : true while we are checking for an existing session (prevents flicker)
+ *  - returning : true if this browser was logged in before, so the check is worth waiting for
  */
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
@@ -21,6 +22,20 @@ import { signInWithGoogle } from '@/config/firebase';
 
 // Context object — consumed by useAuth() below
 const AuthContext = createContext(null);
+
+// A plain yes/no note, not a credential: "somebody was logged in here before".
+// The free server needs up to half a minute to wake up. Without this note every
+// first-time visitor would stare at a spinner until the session check answers.
+const SEEN_KEY = 'pathpilot:returning';
+const wasLoggedIn = () => {
+  try { return localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
+};
+const rememberLogin = (yes) => {
+  try {
+    if (yes) localStorage.setItem(SEEN_KEY, '1');
+    else localStorage.removeItem(SEEN_KEY);
+  } catch { /* storage blocked: the visitor just sees the form first */ }
+};
 
 /**
  * AuthProvider — wraps the app and holds the logged-in user state.
@@ -33,6 +48,7 @@ export function AuthProvider({ children }) {
   // `loading` stays true until we finish checking for an existing session.
   // During this time, route guards show a spinner instead of the login page.
   const [loading, setLoading] = useState(true);
+  const [returning] = useState(wasLoggedIn);
 
   /**
    * Fetches the current user from GET /auth/me and stores it in state.
@@ -54,8 +70,10 @@ export function AuthProvider({ children }) {
         const { data } = await api.post('/auth/refresh'); // browser sends cookie automatically
         setAccessToken(data.data.accessToken);             // store access token in memory
         await loadMe();                                    // fetch the user profile
-      } catch {
+        rememberLogin(true);
+      } catch (error) {
         // No valid session — clear token and leave user as null
+        if (error?.response) rememberLogin(false); // the server said no; a network error says nothing
         setAccessToken(null);
         setUser(null);
       } finally {
@@ -68,6 +86,7 @@ export function AuthProvider({ children }) {
   const applySession = (payload) => {
     setAccessToken(payload.accessToken);
     setUser(payload.user);
+    rememberLogin(true);
   };
 
   /** Log in with email + password. Returns the user object on success. */
@@ -101,6 +120,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout');
     } finally {
+      rememberLogin(false);
       setAccessToken(null);
       setUser(null);
     }
@@ -111,6 +131,7 @@ export function AuthProvider({ children }) {
     user,                    // current user object (or null)
     setUser,                 // lets profile page update the user directly
     loading,                 // true while session check is in progress
+    returning,               // true if this browser was logged in before
     isAuthenticated: !!user, // convenience: true when a user is logged in
     login,
     register,
